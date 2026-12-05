@@ -1,0 +1,507 @@
+/* main design stylesheet. It gives SplitEasy its travel-inspired appearance.*/
+/* Main application */
+
+.app-wrapper {
+  min-height: 100vh;
+  background: #f5f8fa;
+}
+
+.main-container {
+  padding-top: 38px;
+  max-width: 1180px;
+}
+
+/* Navbar */
+
+.travel-navbar {
+  background: #102c46;
+  padding: 17px 0;
+  box-shadow: 0 3px 15px rgba(16, 44, 70, 0.12);
+}
+
+.navbar-brand {
+  color: #ffffff;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.navbar-brand:hover {
+  color: #ffffff;
+}
+
+.brand-icon {
+  color: #65d9c5;
+  font-size: 25px;
+}
+
+.brand-highlight {
+  color: #65d9c5;
+}
+
+.navbar-tag {
+  color: #b7d9e2;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+}
+
+/* Hero section */
+
+.hero-section {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(120deg, #102c46, #18516a);
+  color: #ffffff;
+  border-radius: 20px;
+  padding: 42px 45px;
+  margin-bottom: 32px;
+  min-height: 215px;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-label {
+  color: #75dfcc;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.hero-section h1 {
+  margin: 15px 0 10px;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: clamp(30px, 5vw, 43px);
+  font-weight: 800;
+  letter-spacing: -1.7px;
+}
+
+.hero-section h1 span {
+  color: #65d9c5;
+}
+
+.hero-section p {
+  color: #c5d7e6;
+  margin: 0;
+  font-size: 15px;
+}
+
+.hero-decoration {
+  color: rgba(101, 217, 197, 0.18);
+  font-size: 115px;
+  transform: rotate(-15deg);
+  padding-right: 20px;
+}
+
+/* Main cards */
+
+.app-card {
+  background: #ffffff;
+  border: 1px solid #e6edf1;
+  border-radius: 17px;
+  padding: 25px;
+  margin-bottom: 24px;
+  box-shadow: 0 5px 22px rgba(24, 50, 71, 0.045);
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 25px;
+}
+
+.section-icon {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  font-size: 21px;
+}
+
+.group-icon {
+  background: #e5f4ff;
+  color: #2576aa;
+}
+
+.expense-icon {
+  background: #e0f6f0;
+  color: #148c72;
+}
+
+.list-icon {
+  background: #fff1df;
+  color: #d28a32;
+}
+
+.section-number {
+  display: block;
+  color: #168e83;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  margin-bottom: 4px;
+}
+
+.section-heading h2 {
+  color: #183247;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+  margin: 0 0 3px;
+}
+
+.section-heading p {
+  color: #81919e;
+  font-size: 12px;
+  margin: 0;
+}
+
+/* Form styling */
+
+.form-label {
+  color: #344b5c;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.custom-input {
+  min-height: 45px;
+  border: 1px solid #dce5eb;
+  border-radius: 9px;
+  color: #183247;
+  font-size: 13px;
+  box-shadow: none !important;
+}
+
+.custom-input:focus {
+  border-color: #28a895;
+}
+
+.custom-input::placeholder {
+  color: #aab6bf;
+}
+
+.input-group .custom-input {
+  border-radius: 0 9px 9px 0;
+}
+
+.currency-symbol {
+  background: #f1f8f7;
+  color: #138b78;
+  border-color: #dce5eb;
+  font-weight: 700;
+}
+
+.add-friend-btn {
+  background: #102c46;
+  color: #ffffff;
+  padding: 0 19px;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 0 9px 9px 0 !important;
+}
+
+.add-friend-btn:hover {
+  background: #1b5068;
+  color: #ffffff;
+}
+
+.submit-expense-btn {
+  min-height: 47px;
+  background: #128d79;
+  color: #ffffff;
+  border: none;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.submit-expense-btn:hover:not(:disabled) {
+  background: #087563;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.submit-expense-btn:disabled,
+.add-friend-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Group members */
+
+.members-heading {
+  display: flex;
+  justify-content: space-between;
+  margin: 23px 0 12px;
+  color: #778997;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+}
+
+.member-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.member-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px 6px 6px;
+  background: #f1f7f9;
+  border: 1px solid #e1ebef;
+  border-radius: 30px;
+  color: #345166;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.member-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #d5eee9;
+  color: #147c6e;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.you-tag {
+  color: #128d79;
+  font-size: 9px;
+}
+
+.group-hint,
+.form-hint {
+  color: #8999a4;
+  font-size: 11px;
+  margin: 14px 0 0;
+}
+
+.empty-members {
+  color: #8a9aa6;
+  font-size: 12px;
+  padding: 10px 0;
+  margin: 0;
+}
+
+.error-message {
+  color: #d64b4b;
+  font-size: 12px;
+  margin-bottom: 0;
+}
+
+/* Expense list */
+
+.expense-list-card {
+  margin-top: 24px;
+}
+
+.expense-list-card .section-heading {
+  flex-wrap: wrap;
+}
+
+.expense-count {
+  margin-left: auto;
+  background: #edf7f5;
+  color: #128d79;
+  padding: 6px 11px;
+  border-radius: 30px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.empty-expenses {
+  text-align: center;
+  padding: 27px 10px;
+}
+
+.empty-icon {
+  width: 54px;
+  height: 54px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto 12px;
+  background: #f0f7f7;
+  color: #168e83;
+  border-radius: 50%;
+  font-size: 24px;
+}
+
+.empty-expenses h5 {
+  color: #344b5c;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.empty-expenses p {
+  color: #8999a4;
+  font-size: 12px;
+  margin: 0;
+}
+
+.expense-items {
+  display: flex;
+  flex-direction: column;
+}
+
+.expense-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px 0;
+  border-bottom: 1px solid #edf1f3;
+}
+
+.expense-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.expense-item-icon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #f0f7f7;
+  color: #148c79;
+  font-size: 18px;
+}
+
+.expense-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.expense-details h6 {
+  color: #263f51;
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0 0 4px;
+  overflow-wrap: anywhere;
+}
+
+.expense-details p {
+  color: #8999a4;
+  font-size: 11px;
+  margin: 0;
+}
+
+.expense-amount {
+  color: #183247;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* Footer */
+
+.app-footer {
+  text-align: center;
+  padding: 25px 10px 15px;
+  color: #78909f;
+}
+
+.app-footer div {
+  color: #183247;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.app-footer div i {
+  color: #128d79;
+}
+
+.app-footer p {
+  margin: 5px 0 0;
+  font-size: 11px;
+}
+
+/* Responsive design */
+
+@media (max-width: 767px) {
+  .main-container {
+    padding-top: 22px;
+  }
+
+  .hero-section {
+    padding: 30px 23px;
+    min-height: 190px;
+    border-radius: 15px;
+  }
+
+  .hero-decoration {
+    position: absolute;
+    right: -15px;
+    bottom: 5px;
+    font-size: 90px;
+  }
+
+  .hero-content {
+    max-width: 90%;
+  }
+
+  .hero-section h1 {
+    font-size: 30px;
+  }
+
+  .hero-section p {
+    font-size: 12px;
+    max-width: 260px;
+  }
+
+  .hero-label {
+    font-size: 9px;
+  }
+
+  .app-card {
+    padding: 19px;
+    border-radius: 14px;
+  }
+
+  .navbar-tag {
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 380px) {
+  .navbar-brand {
+    font-size: 19px;
+  }
+
+  .navbar-tag {
+    font-size: 8px;
+    letter-spacing: 0.5px;
+  }
+
+  .section-heading h2 {
+    font-size: 16px;
+  }
+
+  .expense-amount {
+    font-size: 12px;
+  }
+}
