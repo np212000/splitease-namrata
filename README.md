@@ -1,85 +1,158 @@
 
-# SplitEasy – Expense Splitter
+# SplitEasy 💸
 
-SplitEasy is a simple and responsive group expense-splitting application built with React and Vite. It helps friends track shared expenses and understand who owes money and who should get money back.
+SplitEasy is a MERN stack expense-sharing application that helps friends manage shared trip expenses and calculate individual balances.
 
 ## Features
 
-- Create and manage groups with 2–6 members.
-- Add expenses with a description, amount, and payer.
-- View the complete expense history.
+### Group Management
+- Add up to 6 group members.
+- Prevent duplicate member names.
+- Store members in MongoDB.
+
+### Expense Management
+- Add expenses with description, amount, and payer.
+- View saved expenses.
 - Delete expenses.
+- Store expense records in MongoDB.
+- Validate expense details.
+
+### Expense Summary
 - Calculate total group spending.
-- Calculate each member's equal share.
-- View individual balances.
-- Automatically recalculate balances when expenses or members change.
-- Responsive user interface.
+- Calculate equal share per person.
+- Display how much each member paid.
+- Calculate individual balances.
+
+### Backend
+- REST APIs using Node.js and Express.
+- MongoDB Atlas database integration.
+- Mongoose models for Person and Expense.
+- Input validation and error handling.
+- CORS support.
 
 ## Tech Stack
 
+**Frontend**
 - React
 - Vite
-- JavaScript
 - Bootstrap
 - Bootstrap Icons
 - CSS
 
-## Installation and Setup
-
-1. Clone the repository:
-
-   ```bash
-   git clone https://github.com/np212000/splitease-namrata
-   ```
-
-2. Navigate into the project:
-
-   ```bash
-   cd SplitEasy
-   ```
-
-3. Install dependencies:
-
-   ```bash
-   npm install
-   ```
-
-4. Start the development server:
-
-   ```bash
-   npm run dev
-   ```
-
-5. Create a production build:
-
-   ```bash
-   npm run build
-   ```
+**Backend**
+- Node.js
+- Express.js
+- MongoDB Atlas
+- Mongoose
 
 ## Project Structure
 
 ```text
 SplitEasy/
-├── public/
-├── src/
-│   ├── components/
-│   │   ├── Navbar.jsx
-│   │   ├── GroupSetup.jsx
-│   │   ├── ExpenseForm.jsx
-│   │   └── ExpenseList.jsx
-│   ├── App.jsx
-│   ├── App.css
-│   ├── index.css
-│   └── main.jsx
-├── index.html
-├── package.json
-└── vite.config.js
+├── client/
+│   ├── public/
+│   ├── src/
+│   ├── index.html
+│   └── package.json
+│
+├── server/
+│   ├── config/
+│   ├── models/
+│   ├── routes/
+│   ├── .env
+│   ├── .env.example
+│   ├── package.json
+│   └── server.js
+│
+├── .gitignore
+└── README.md
+```
+
+## Installation and Setup
+
+### 1. Clone the repository
+
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+cd SplitEasy
+```
+
+### 2. Backend setup
+
+```bash
+cd server
+npm install
+```
+
+Create a `.env` file inside the server folder:
+
+```env
+PORT=5000
+MONGO_URI=your_mongodb_atlas_connection_string
+```
+
+Start the backend:
+
+```bash
+npm run dev
+```
+
+Backend runs at:
+
+http://localhost:5000
+
+### 3. Frontend setup
+
+Open another terminal:
+
+```bash
+cd client
+npm install
+npm run dev
+```
+
+Frontend runs at:
+
+http://localhost:5173
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | /api/people | Get all members |
+| POST | /api/people | Add a member |
+| DELETE | /api/people/:id | Delete a member |
+| GET | /api/expenses | Get all expenses |
+| POST | /api/expenses | Add an expense |
+| PUT | /api/expenses/:id | Update an expense |
+| DELETE | /api/expenses/:id | Delete an expense |
+
+## Environment Variables
+
+The backend requires a MongoDB Atlas connection string.
+
+Create `server/.env` using `server/.env.example` as a template.
+
+Never commit your actual `.env` file or database credentials.
+
+## Production Build
+
+To build the frontend:
+
+```bash
+cd client
+npm run build
 ```
 
 ## Project Status
 
-CodGen Virtual Internship Program – Week 1 Project.
+Week 2 backend integration completed:
+- Express server connected to MongoDB Atlas.
+- Person and Expense models created.
+- REST API routes implemented.
+- React frontend connected to backend APIs.
+- Database persistence and error handling implemented.
 
 ## Author
 
-Namrata Ponda
+Developed as part of the CodGen Virtual Internship Program — MERN Stack.

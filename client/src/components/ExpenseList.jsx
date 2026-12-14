@@ -1,10 +1,8 @@
 
 function ExpenseList({ expenses, members, onDeleteExpense }) {
-  // Convert rupees into integer paise to avoid floating-point errors.
   const toPaise = (amount) =>
     Math.round((Number(amount) + Number.EPSILON) * 100);
 
-  // Format paise into Indian Rupees.
   const formatCurrency = (paise) =>
     new Intl.NumberFormat("en-IN", {
       style: "currency",
@@ -13,33 +11,33 @@ function ExpenseList({ expenses, members, onDeleteExpense }) {
       maximumFractionDigits: 2,
     }).format(paise / 100);
 
-  // Calculate total spending in paise.
   const totalPaise = expenses.reduce(
     (total, expense) => total + toPaise(expense.amount),
     0
   );
 
-  // Calculate the average equal share.
   const equalShare =
     members.length > 0 ? totalPaise / members.length : 0;
 
-  // Calculate individual member balances.
   const memberBalances = members.map((member, index) => {
     const amountPaid = expenses
-      .filter((expense) => expense.paidBy === member)
+      .filter(
+        (expense) => expense.paidBy?._id === member._id
+      )
       .reduce(
         (total, expense) => total + toPaise(expense.amount),
         0
       );
 
-    // Distribute any leftover paise fairly between members.
-    const baseShare = members.length > 0
-      ? Math.floor(totalPaise / members.length)
-      : 0;
+    const baseShare =
+      members.length > 0
+        ? Math.floor(totalPaise / members.length)
+        : 0;
 
-    const remainingPaise = members.length > 0
-      ? totalPaise % members.length
-      : 0;
+    const remainingPaise =
+      members.length > 0
+        ? totalPaise % members.length
+        : 0;
 
     const memberShare =
       baseShare + (index < remainingPaise ? 1 : 0);
@@ -47,12 +45,21 @@ function ExpenseList({ expenses, members, onDeleteExpense }) {
     const balance = amountPaid - memberShare;
 
     return {
-      name: member,
+      id: member._id,
+      name: member.name,
       amountPaid,
       memberShare,
       balance,
     };
   });
+
+  async function handleDelete(expenseId) {
+    try {
+      await onDeleteExpense(expenseId);
+    } catch (error) {
+      alert(error.message || "Unable to delete this expense.");
+    }
+  }
 
   return (
     <>
@@ -167,7 +174,7 @@ function ExpenseList({ expenses, members, onDeleteExpense }) {
         ) : (
           <div className="expense-items">
             {memberBalances.map((member) => (
-              <div className="expense-item" key={member.name}>
+              <div className="expense-item" key={member.id}>
                 <div className="expense-item-icon">
                   <i className="bi bi-person-circle"></i>
                 </div>
@@ -257,7 +264,7 @@ function ExpenseList({ expenses, members, onDeleteExpense }) {
         ) : (
           <div className="expense-items">
             {expenses.map((expense) => (
-              <div className="expense-item" key={expense.id}>
+              <div className="expense-item" key={expense._id}>
                 <div className="expense-item-icon">
                   <i className="bi bi-bag-check"></i>
                 </div>
@@ -267,7 +274,7 @@ function ExpenseList({ expenses, members, onDeleteExpense }) {
 
                   <p>
                     <i className="bi bi-person-circle me-1"></i>
-                    Paid by {expense.paidBy}
+                    Paid by {expense.paidBy?.name || "Unknown"}
                   </p>
                 </div>
 
@@ -278,7 +285,7 @@ function ExpenseList({ expenses, members, onDeleteExpense }) {
                 <button
                   type="button"
                   className="btn btn-outline-danger btn-sm ms-2"
-                  onClick={() => onDeleteExpense(expense.id)}
+                  onClick={() => handleDelete(expense._id)}
                   aria-label={`Delete ${expense.description}`}
                   title="Delete expense"
                 >
