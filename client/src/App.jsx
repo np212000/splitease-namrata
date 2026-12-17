@@ -1,180 +1,235 @@
 
 import { useEffect, useState } from "react";
-
 import Navbar from "./components/Navbar";
-import GroupSetup from "./components/GroupSetup";
+import AuthPage from "./components/AuthPage";
+import GroupDashboard from "./components/GroupDashboard";
 import ExpenseForm from "./components/ExpenseForm";
 import ExpenseList from "./components/ExpenseList";
-
 import { apiRequest } from "./utils/api";
 import "./App.css";
 
 function App() {
-  const [groupName, setGroupName] = useState("Goa Adventure 2026");
-  const [members, setMembers] = useState([]);
+  const [user, setUser] = useState(null);
+  const [checkingAuth, setCheckingAuth] = useState(true);
+  const [selectedGroup, setSelectedGroup] = useState(null);
   const [expenses, setExpenses] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loadingExpenses, setLoadingExpenses] = useState(false);
   const [error, setError] = useState("");
 
-  // Load saved people and expenses from MongoDB.
+  // Check whether the user already has a valid login token.
   useEffect(() => {
-    let isMounted = true;
+    let active = true;
 
-    async function loadAppData() {
+    async function checkLogin() {
+      const token = localStorage.getItem("spliteasy_token");
+
+      if (!token) {
+        setCheckingAuth(false);
+        return;
+      }
+
       try {
-        setLoading(true);
-        setError("");
+        const result = await apiRequest("/api/auth/me");
 
-        const [peopleResult, expensesResult] = await Promise.all([
-          apiRequest("/api/people"),
-          apiRequest("/api/expenses"),
-        ]);
-
-        if (isMounted) {
-          setMembers(peopleResult.data || []);
-          setExpenses(expensesResult.data || []);
+        if (active) {
+          setUser(result.user);
         }
-      } catch (error) {
-        if (isMounted) {
-          setError(
-            error.message ||
-              "Unable to connect to the server. Please try again."
-          );
+      } catch {
+        if (active) {
+          setUser(null);
         }
       } finally {
-        if (isMounted) {
-          setLoading(false);
+        if (active) {
+          setCheckingAuth(false);
         }
       }
     }
 
-    loadAppData();
+    function handleUnauthorized() {
+      setUser(null);
+      setSelectedGroup(null);
+      setExpenses([]);
+    }
+
+    window.addEventListener("spliteasy:unauthorized", handleUnauthorized);
+    checkLogin();
 
     return () => {
-      isMounted = false;
+      active = false;
+      window.removeEventListener(
+        "spliteasy:unauthorized",
+        handleUnauthorized
+      );
     };
   }, []);
 
-  // Add a person through the backend.
-  async function handleAddMember(name) {
-    const result = await apiRequest("/api/people", {
-      method: "POST",
-      body: JSON.stringify({ name }),
-    });
+  // Load the selected group's expenses.
+  useEffect(() => {
+    if (!selectedGroup) {
+      setExpenses([]);
+      return;
+    }
 
-    setMembers((previousMembers) => [
-      ...previousMembers,
-      result.data,
-    ]);
+    let active = true;
+
+    async function loadExpenses() {
+      setLoadingExpenses(true);
+      setError("");
+
+      try {
+        const result = await apiRequest(
+          `/api/groups/${selectedGroup._id}/expenses`
+        );
+
+        if (active) {
+          setExpenses(result.data || []);
+        }
+      } catch (err) {
+        if (active) {
+          setError(err.message);
+        }
+      } finally {
+        if (active) {
+          setLoadingExpenses(false);
+        }
+      }
+    }
+
+    loadExpenses();
+
+    return () => {
+      active = false;
+    };
+  }, [selectedGroup]);
+
+  function handleAuthSuccess(token, loggedInUser) {
+    localStorage.setItem("spliteasy_token", token);
+    setUser(loggedInUser);
+    setSelectedGroup(null);
+    setExpenses([]);
   }
 
-  // Add an expense through the backend.
-  async function handleAddExpense(expense) {
-    const result = await apiRequest("/api/expenses", {
-      method: "POST",
-      body: JSON.stringify(expense),
-    });
+  function handleLogout() {
+    localStorage.removeItem("spliteasy_token");
+    setUser(null);
+    setSelectedGroup(null);
+    setExpenses([]);
+    setError("");
+  }
 
+  
+async function handleAddExpense(expenseData) {
+  try {
+    const result = await apiRequest(
+      `/api/groups/${selectedGroup._id}/expenses`,
+      {
+        method: "POST",
+        body: JSON.stringify(expenseData),
+      }
+    );
+
+    // Backend sends the newly created expense inside result.data.
     setExpenses((previousExpenses) => [
       result.data,
       ...previousExpenses,
     ]);
+
+    return true;
+  } catch (err) {
+    setError(err.message);
+    return false;
+  }
+}
+
+
+  async function handleDeleteExpense(expenseId) {
+    try {
+      await apiRequest(
+        `/api/groups/${selectedGroup._id}/expenses/${expenseId}`,
+        { method: "DELETE" }
+      );
+
+      setExpenses((previousExpenses) =>
+        previousExpenses.filter((expense) => expense._id !== expenseId)
+      );
+    } catch (err) {
+      setError(err.message);
+    }
   }
 
-  // Delete an expense through the backend.
-  async function handleDeleteExpense(expenseId) {
-    await apiRequest(`/api/expenses/${expenseId}`, {
-      method: "DELETE",
-    });
-
-    setExpenses((previousExpenses) =>
-      previousExpenses.filter(
-        (expense) => expense._id !== expenseId
-      )
+  if (checkingAuth) {
+    return (
+      <div className="app-wrapper">
+        <Navbar />
+        <main className="main-container text-center py-5">
+          Checking your login...
+        </main>
+      </div>
     );
   }
 
   return (
     <div className="app-wrapper">
-      <Navbar />
+      <Navbar user={user} onLogout={handleLogout} />
 
-      <main className="container main-container">
-        <section className="hero-section">
-          <div className="hero-content">
-            <span className="hero-label">
-              <i className="bi bi-compass me-2"></i>
-              YOUR TRIP. YOUR CREW. YOUR EXPENSES.
-            </span>
+      {!user ? (
+        <AuthPage onAuthSuccess={handleAuthSuccess} />
+      ) : !selectedGroup ? (
+        <GroupDashboard
+          user={user}
+          onOpenGroup={setSelectedGroup}
+        />
+      ) : (
+        <main className="main-container">
+          <div className="group-page-heading">
+            <button
+              className="btn btn-outline-secondary btn-sm"
+              onClick={() => {
+                setSelectedGroup(null);
+                setError("");
+              }}
+            >
+              <i className="bi bi-arrow-left me-2"></i>
+              My Groups
+            </button>
 
-            <h1>
-              Trips are better
-              <span> together.</span>
-            </h1>
-
-            <p>
-              Every journey creates memories. Split the expenses,
-              not the fun.
-            </p>
+            <section className="hero-section">
+              <h1>{selectedGroup.name}</h1>
+              <p>
+                <i className="bi bi-people-fill me-2"></i>
+                {selectedGroup.members.join(" • ")}
+              </p>
+            </section>
           </div>
 
-          <div className="hero-decoration">
-            <i className="bi bi-airplane-engines"></i>
-          </div>
-        </section>
+          {error && (
+            <div className="alert alert-danger" role="alert">
+              {error}
+            </div>
+          )}
 
-        {loading && (
-          <div className="alert alert-info" role="status">
-            <span
-              className="spinner-border spinner-border-sm me-2"
-              aria-hidden="true"
-            ></span>
-            Loading your saved group and expenses...
-          </div>
-        )}
+          <ExpenseForm
+            members={selectedGroup.members}
+            onAddExpense={handleAddExpense}
+          />
 
-        {error && (
-          <div className="alert alert-danger" role="alert">
-            <i className="bi bi-exclamation-triangle me-2"></i>
-            {error}
-            <p className="mb-0 mt-1">
-              Make sure your backend server is running on port 5000.
-            </p>
-          </div>
-        )}
-
-        <div className="row g-4">
-          <div className="col-lg-5">
-            <GroupSetup
-              groupName={groupName}
-              setGroupName={setGroupName}
-              members={members}
-              onAddMember={handleAddMember}
-            />
-          </div>
-
-          <div className="col-lg-7">
-            <ExpenseForm
-              members={members}
-              onAddExpense={handleAddExpense}
-            />
-
+          {loadingExpenses ? (
+            <div className="app-card mt-4">
+              <p className="text-muted mb-0">Loading expenses...</p>
+            </div>
+          ) : (
             <ExpenseList
+              members={selectedGroup.members}
               expenses={expenses}
-              members={members}
               onDeleteExpense={handleDeleteExpense}
             />
-          </div>
-        </div>
+          )}
+        </main>
+      )}
 
-        <footer className="app-footer">
-          <div>
-            <i className="bi bi-airplane-fill me-2"></i>
-            SplitEasy
-          </div>
-
-          <p>Travel together. Spend smarter. Stay friends.</p>
-        </footer>
-      </main>
+      <footer className="app-footer">
+        Travel together. Spend smarter. Stay friends.
+      </footer>
     </div>
   );
 }

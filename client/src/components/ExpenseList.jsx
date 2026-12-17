@@ -1,302 +1,155 @@
 
-function ExpenseList({ expenses, members, onDeleteExpense }) {
-  const toPaise = (amount) =>
-    Math.round((Number(amount) + Number.EPSILON) * 100);
+function ExpenseList({ members = [], expenses = [], onDeleteExpense }) {
+  // Remove invalid entries so one bad API response cannot crash the page.
+  const safeExpenses = Array.isArray(expenses)
+    ? expenses.filter((expense) => expense && typeof expense === "object")
+    : [];
 
-  const formatCurrency = (paise) =>
-    new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency: "INR",
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(paise / 100);
+  const safeMembers = Array.isArray(members) ? members : [];
 
-  const totalPaise = expenses.reduce(
-    (total, expense) => total + toPaise(expense.amount),
+  const totalExpenses = safeExpenses.reduce(
+    (total, expense) => total + Number(expense.amount || 0),
     0
   );
 
   const equalShare =
-    members.length > 0 ? totalPaise / members.length : 0;
+    safeMembers.length > 0 ? totalExpenses / safeMembers.length : 0;
 
-  const memberBalances = members.map((member, index) => {
-    const amountPaid = expenses
-      .filter(
-        (expense) => expense.paidBy?._id === member._id
-      )
-      .reduce(
-        (total, expense) => total + toPaise(expense.amount),
-        0
-      );
-
-    const baseShare =
-      members.length > 0
-        ? Math.floor(totalPaise / members.length)
-        : 0;
-
-    const remainingPaise =
-      members.length > 0
-        ? totalPaise % members.length
-        : 0;
-
-    const memberShare =
-      baseShare + (index < remainingPaise ? 1 : 0);
-
-    const balance = amountPaid - memberShare;
+  const balances = safeMembers.map((member) => {
+    const paid = safeExpenses
+      .filter((expense) => expense.paidBy === member)
+      .reduce((total, expense) => total + Number(expense.amount || 0), 0);
 
     return {
-      id: member._id,
-      name: member.name,
-      amountPaid,
-      memberShare,
-      balance,
+      name: member,
+      paid,
+      balance: paid - equalShare,
     };
   });
 
-  async function handleDelete(expenseId) {
-    try {
-      await onDeleteExpense(expenseId);
-    } catch (error) {
-      alert(error.message || "Unable to delete this expense.");
-    }
+  function formatCurrency(value) {
+    return new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 2,
+    }).format(value);
   }
 
   return (
-    <>
-      {/* TRIP EXPENSE SUMMARY */}
-      <section className="app-card expense-list-card mb-4">
-        <div className="section-heading">
-          <div className="section-icon list-icon">
-            <i className="bi bi-calculator"></i>
-          </div>
-
-          <div>
-            <span className="section-number">
-              03 — TRIP SUMMARY
-            </span>
-            <h2>Expense overview</h2>
-            <p>Here's how your group spending looks.</p>
+    <section className="mt-4">
+      <div className="row g-3 mb-4">
+        <div className="col-md-4">
+          <div className="summary-card">
+            <p>Total Expenses</p>
+            <h4>{formatCurrency(totalExpenses)}</h4>
           </div>
         </div>
 
-        <div className="row g-3">
-          <div className="col-md-6">
-            <div className="bg-light rounded-4 p-3 h-100">
-              <div className="d-flex align-items-center gap-2 mb-2">
-                <i className="bi bi-wallet2 fs-5"></i>
-                <span className="text-muted">Total Spent</span>
-              </div>
-
-              <h3 className="fw-bold mb-0">
-                {formatCurrency(totalPaise)}
-              </h3>
-
-              <small className="text-muted">
-                Money spent by the group
-              </small>
-            </div>
-          </div>
-
-          <div className="col-md-6">
-            <div className="bg-light rounded-4 p-3 h-100">
-              <div className="d-flex align-items-center gap-2 mb-2">
-                <i className="bi bi-people fs-5"></i>
-                <span className="text-muted">Equal Share</span>
-              </div>
-
-              <h3 className="fw-bold mb-0">
-                {formatCurrency(equalShare)}
-              </h3>
-
-              <small className="text-muted">
-                Average per person ({members.length} members)
-              </small>
-            </div>
-          </div>
-
-          <div className="col-md-6">
-            <div className="bg-light rounded-4 p-3 h-100">
-              <div className="d-flex align-items-center gap-2 mb-2">
-                <i className="bi bi-receipt fs-5"></i>
-                <span className="text-muted">Total Expenses</span>
-              </div>
-
-              <h3 className="fw-bold mb-0">
-                {expenses.length}
-              </h3>
-
-              <small className="text-muted">
-                Recorded transactions
-              </small>
-            </div>
-          </div>
-
-          <div className="col-md-6">
-            <div className="bg-light rounded-4 p-3 h-100">
-              <div className="d-flex align-items-center gap-2 mb-2">
-                <i className="bi bi-person-hearts fs-5"></i>
-                <span className="text-muted">Group Members</span>
-              </div>
-
-              <h3 className="fw-bold mb-0">
-                {members.length}
-              </h3>
-
-              <small className="text-muted">
-                People sharing the trip
-              </small>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* MEMBER BALANCE SUMMARY */}
-      <section className="app-card expense-list-card mb-4">
-        <div className="section-heading">
-          <div className="section-icon list-icon">
-            <i className="bi bi-cash-coin"></i>
-          </div>
-
-          <div>
-            <span className="section-number">
-              04 — SETTLEMENT SUMMARY
-            </span>
-            <h2>Member balances</h2>
-            <p>See who owes money and who should receive it.</p>
+        <div className="col-md-4">
+          <div className="summary-card">
+            <p>Members</p>
+            <h4>{safeMembers.length}</h4>
           </div>
         </div>
 
-        {members.length === 0 ? (
-          <div className="empty-expenses">
-            <h5>No group members yet</h5>
-            <p>Add members to calculate their balances.</p>
+        <div className="col-md-4">
+          <div className="summary-card">
+            <p>Equal Share Per Person</p>
+            <h4>{formatCurrency(equalShare)}</h4>
           </div>
+        </div>
+      </div>
+
+      <div className="app-card mb-4">
+        <h4 className="section-heading">
+          <i className="bi bi-wallet2 section-icon list-icon"></i>
+          Member Balances
+        </h4>
+
+        {balances.length === 0 ? (
+          <p className="text-muted">No members found.</p>
         ) : (
-          <div className="expense-items">
-            {memberBalances.map((member) => (
-              <div className="expense-item" key={member.id}>
-                <div className="expense-item-icon">
-                  <i className="bi bi-person-circle"></i>
-                </div>
+          <div className="table-responsive">
+            <table className="table align-middle">
+              <thead>
+                <tr>
+                  <th>Member</th>
+                  <th>Total Paid</th>
+                  <th>Balance</th>
+                </tr>
+              </thead>
 
-                <div className="expense-details">
-                  <h6>{member.name}</h6>
-
-                  <p className="mb-1">
-                    Paid: {formatCurrency(member.amountPaid)}
-                  </p>
-
-                  <small className="text-muted">
-                    Share: {formatCurrency(member.memberShare)}
-                  </small>
-                </div>
-
-                <div className="text-end">
-                  <div
-                    className={
-                      member.balance > 0
-                        ? "text-success fw-bold"
-                        : member.balance < 0
-                          ? "text-danger fw-bold"
-                          : "text-muted fw-bold"
-                    }
-                  >
-                    {member.balance > 0
-                      ? `+${formatCurrency(member.balance)}`
-                      : formatCurrency(Math.abs(member.balance))}
-                  </div>
-
-                  <small
-                    className={
-                      member.balance > 0
-                        ? "text-success"
-                        : member.balance < 0
-                          ? "text-danger"
-                          : "text-muted"
-                    }
-                  >
-                    {member.balance > 0
-                      ? "Gets back"
-                      : member.balance < 0
-                        ? "Owes"
-                        : "Settled"}
-                  </small>
-                </div>
-              </div>
-            ))}
+              <tbody>
+                {balances.map((member) => (
+                  <tr key={member.name}>
+                    <td>{member.name}</td>
+                    <td>{formatCurrency(member.paid)}</td>
+                    <td
+                      className={
+                        member.balance >= 0
+                          ? "text-success fw-semibold"
+                          : "text-danger fw-semibold"
+                      }
+                    >
+                      {member.balance >= 0 ? "+" : ""}
+                      {formatCurrency(member.balance)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
-      </section>
 
-      {/* EXPENSE HISTORY */}
-      <section className="app-card expense-list-card">
-        <div className="section-heading">
-          <div className="section-icon list-icon">
-            <i className="bi bi-receipt-cutoff"></i>
-          </div>
+        <small className="text-muted">
+          Positive balance means the member paid more than their equal share.
+          Negative balance means they paid less.
+        </small>
+      </div>
 
-          <div>
-            <span className="section-number">
-              05 — EXPENSE HISTORY
-            </span>
-            <h2>Recent expenses</h2>
-            <p>Everything your group has spent so far.</p>
-          </div>
+      <div className="app-card expense-list-card">
+        <h4 className="section-heading">
+          <i className="bi bi-receipt-cutoff section-icon list-icon"></i>
+          Expense History
+        </h4>
 
-          <span className="expense-count">
-            {expenses.length}{" "}
-            {expenses.length === 1 ? "item" : "items"}
-          </span>
-        </div>
-
-        {expenses.length === 0 ? (
-          <div className="empty-expenses">
-            <div className="empty-icon">
-              <i className="bi bi-receipt"></i>
-            </div>
-
-            <h5>No expenses yet</h5>
-
-            <p>
-              Your travel expenses will appear here once you add them.
-            </p>
-          </div>
+        {safeExpenses.length === 0 ? (
+          <p className="text-muted">
+            No expenses added yet. Add your first expense above!
+          </p>
         ) : (
           <div className="expense-items">
-            {expenses.map((expense) => (
+            {safeExpenses.map((expense) => (
               <div className="expense-item" key={expense._id}>
-                <div className="expense-item-icon">
-                  <i className="bi bi-bag-check"></i>
-                </div>
-
                 <div className="expense-details">
                   <h6>{expense.description}</h6>
-
-                  <p>
-                    <i className="bi bi-person-circle me-1"></i>
-                    Paid by {expense.paidBy?.name || "Unknown"}
-                  </p>
+                  <small className="text-muted">
+                    Paid by {expense.paidBy || "Unknown"}
+                    {expense.createdAt && (
+                      <> • {new Date(expense.createdAt).toLocaleDateString("en-IN")}</>
+                    )}
+                  </small>
                 </div>
 
-                <div className="expense-amount">
-                  {formatCurrency(toPaise(expense.amount))}
-                </div>
+                <div className="d-flex align-items-center gap-3">
+                  <strong className="expense-amount">
+                    {formatCurrency(Number(expense.amount || 0))}
+                  </strong>
 
-                <button
-                  type="button"
-                  className="btn btn-outline-danger btn-sm ms-2"
-                  onClick={() => handleDelete(expense._id)}
-                  aria-label={`Delete ${expense.description}`}
-                  title="Delete expense"
-                >
-                  <i className="bi bi-trash3"></i>
-                </button>
+                  <button
+                    className="btn btn-sm btn-outline-danger"
+                    onClick={() => onDeleteExpense(expense._id)}
+                    title="Delete expense"
+                  >
+                    <i className="bi bi-trash"></i>
+                  </button>
+                </div>
               </div>
             ))}
           </div>
         )}
-      </section>
-    </>
+      </div>
+    </section>
   );
 }
 

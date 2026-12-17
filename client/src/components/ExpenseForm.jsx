@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 function ExpenseForm({ members, onAddExpense }) {
   const [description, setDescription] = useState("");
@@ -8,11 +8,18 @@ function ExpenseForm({ members, onAddExpense }) {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
+  useEffect(() => {
+    if (members.length > 0 && !members.includes(paidBy)) {
+      setPaidBy(members[0]);
+    }
+  }, [members, paidBy]);
+
   async function handleSubmit(event) {
     event.preventDefault();
+    setError("");
 
     if (members.length < 2) {
-      setError("Please add at least 2 group members first.");
+      setError("This group needs at least 2 members.");
       return;
     }
 
@@ -21,143 +28,96 @@ function ExpenseForm({ members, onAddExpense }) {
       return;
     }
 
-    if (!Number.isFinite(Number(amount)) || Number(amount) <= 0) {
-      setError("Please enter an amount greater than 0.");
+    const numericAmount = Number(amount);
+
+    if (!amount || !Number.isFinite(numericAmount) || numericAmount <= 0) {
+      setError("Please enter a valid amount greater than zero.");
       return;
     }
 
-    const selectedPerson = members.some(
-      (member) => member._id === paidBy
-    );
-
-    if (!paidBy || !selectedPerson) {
-      setError("Please select who paid for this expense.");
+    if (!members.includes(paidBy)) {
+      setError("Please select a valid group member.");
       return;
     }
+
+    setSaving(true);
 
     try {
-      setSaving(true);
-      setError("");
-
-      await onAddExpense({
+      const success = await onAddExpense({
         description: description.trim(),
-        amount: Number(amount),
+        amount: numericAmount,
         paidBy,
       });
 
-      setDescription("");
-      setAmount("");
-      setPaidBy("");
-    } catch (error) {
-      setError(error.message || "Unable to save this expense.");
+      if (success) {
+        setDescription("");
+        setAmount("");
+      }
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <section className="app-card expense-form-card">
-      <div className="section-heading">
-        <div className="section-icon expense-icon">
-          <i className="bi bi-wallet2"></i>
-        </div>
-
-        <div>
-          <span className="section-number">02 - ADD AN EXPENSE</span>
-          <h2>What did you spend ?</h2>
-          <p>Record your shared travel expense here.</p>
-        </div>
-      </div>
+    <section className="app-card">
+      <h4 className="section-heading">
+        <i className="bi bi-plus-circle-fill section-icon expense-icon"></i>
+        Add New Expense
+      </h4>
 
       <form onSubmit={handleSubmit}>
-        <div className="mb-3">
-          <label htmlFor="description" className="form-label">
-            Expense Description
-          </label>
-
-          <input
-            id="description"
-            type="text"
-            className="form-control custom-input"
-            placeholder="e.g. Hotel booking, Dinner, Taxi..."
-            value={description}
-            onChange={(event) => {
-              setDescription(event.target.value);
-              setError("");
-            }}
-            maxLength={80}
-          />
-        </div>
-
-        <div className="row g-3">
-          <div className="col-md-6">
-            <label htmlFor="amount" className="form-label">
-              Amount (Rs.)
-            </label>
-
-            <div className="input-group">
-              <span className="input-group-text currency-symbol">
-                Rs.
-              </span>
-
-              <input
-                id="amount"
-                type="number"
-                className="form-control custom-input"
-                placeholder="0.00"
-                value={amount}
-                min="0.01"
-                step="0.01"
-                onChange={(event) => {
-                  setAmount(event.target.value);
-                  setError("");
-                }}
-              />
-            </div>
+        <div className="row">
+          <div className="col-md-6 mb-3">
+            <label className="form-label">Expense Description</label>
+            <input
+              type="text"
+              className="form-control custom-input"
+              placeholder="e.g. Hotel booking"
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+            />
           </div>
 
-          <div className="col-md-6">
-            <label htmlFor="paidBy" className="form-label">
-              Paid By
-            </label>
+          <div className="col-md-6 mb-3">
+            <label className="form-label">Amount (₹)</label>
+            <input
+              type="number"
+              className="form-control custom-input"
+              placeholder="Enter amount"
+              min="0.01"
+              step="0.01"
+              value={amount}
+              onChange={(event) => setAmount(event.target.value)}
+            />
+          </div>
 
+          <div className="col-md-6 mb-3">
+            <label className="form-label">Paid By</label>
             <select
-              id="paidBy"
               className="form-select custom-input"
               value={paidBy}
-              onChange={(event) => {
-                setPaidBy(event.target.value);
-                setError("");
-              }}
-              disabled={members.length < 2 || saving}
+              onChange={(event) => setPaidBy(event.target.value)}
             >
-              <option value="">Select Person</option>
-
               {members.map((member) => (
-                <option key={member._id} value={member._id}>
-                  {member.name}
+                <option key={member} value={member}>
+                  {member}
                 </option>
               ))}
             </select>
           </div>
         </div>
 
-        {error && <p className="error-message mt-3">{error}</p>}
+        {error && (
+          <div className="alert alert-danger py-2">{error}</div>
+        )}
 
         <button
           type="submit"
-          className="btn submit-expense-btn w-100 mt-4"
-          disabled={members.length < 2 || saving}
+          className="btn submit-expense-btn"
+          disabled={saving || members.length < 2}
         >
-          <i className="bi bi-plus-circle me-2"></i>
-          {saving ? "Saving Expense..." : "Add Expense"}
+          {saving ? "Adding..." : "Add Expense"}
         </button>
-
-        {members.length < 2 && (
-          <p className="form-hint text-center mt-2 mb-0">
-            Add at least 2 people to your travel group first.
-          </p>
-        )}
       </form>
     </section>
   );

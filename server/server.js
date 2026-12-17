@@ -3,11 +3,11 @@ const express = require("express");
 const dotenv = require("dotenv");
 const cors = require("cors");
 
-const connectDB = require("./config/db");
-const expenseRoutes = require("./routes/expenseRoutes");
-const personRoutes = require("./routes/personRoutes");
-
 dotenv.config();
+
+const connectDB = require("./config/db");
+const authRoutes = require("./routes/authRoutes");
+const groupRoutes = require("./routes/groupRoutes");
 
 const app = express();
 
@@ -21,13 +21,19 @@ app.get("/", (req, res) => {
   });
 });
 
-// API routes
-app.use("/api/people", personRoutes);
-app.use("/api/expenses", expenseRoutes);
+// Authentication routes
+app.use("/api/auth", authRoutes);
+
+// Group and nested expense routes
+app.use("/api/groups", groupRoutes);
 
 const startServer = async () => {
   try {
     await connectDB();
+
+    if (!process.env.JWT_SECRET) {
+      throw new Error("JWT_SECRET is missing from environment variables.");
+    }
 
     const PORT = process.env.PORT || 5000;
 

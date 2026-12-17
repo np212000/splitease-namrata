@@ -15,10 +15,18 @@ const expenseSchema = new mongoose.Schema(
       min: [0.01, "Amount must be greater than zero"],
     },
 
+    // Name of the group member who paid
     paidBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Person",
+      type: String,
       required: [true, "Please select who paid"],
+      trim: true,
+    },
+
+    // Group to which this expense belongs
+    group: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Group",
+      required: true,
     },
 
     date: {

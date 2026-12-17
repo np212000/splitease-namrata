@@ -1,20 +1,34 @@
-
 # SplitEasy 💸
 
-SplitEasy is a MERN stack expense-sharing application that helps friends manage shared trip expenses and calculate individual balances.
+SplitEasy is a MERN stack expense-sharing application that helps friends manage shared trip expenses, organize travel groups, and calculate individual balances.
+
+The application supports multiple users with secure authentication, private groups, and persistent expense records stored in MongoDB.
 
 ## Features
 
+### User Authentication
+- Register a new account using name, email, and password.
+- Login with email and password.
+- Secure password hashing using bcryptjs.
+- JWT-based authentication with token expiration.
+- Protected API routes.
+- Logout functionality.
+- Each user can access only their own groups and expenses.
+
 ### Group Management
-- Add up to 6 group members.
+- Create multiple travel groups.
+- Add 2–6 members to each group.
 - Prevent duplicate member names.
-- Store members in MongoDB.
+- Display groups belonging to the logged-in user.
+- Open and manage individual groups.
+- Delete groups along with their associated expenses through the API.
 
 ### Expense Management
 - Add expenses with description, amount, and payer.
+- Ensure the selected payer belongs to the group.
 - View saved expenses.
-- Delete expenses.
-- Store expense records in MongoDB.
+- Update and delete expenses.
+- Store expenses in MongoDB linked to their respective groups.
 - Validate expense details.
 
 ### Expense Summary
@@ -22,13 +36,6 @@ SplitEasy is a MERN stack expense-sharing application that helps friends manage 
 - Calculate equal share per person.
 - Display how much each member paid.
 - Calculate individual balances.
-
-### Backend
-- REST APIs using Node.js and Express.
-- MongoDB Atlas database integration.
-- Mongoose models for Person and Expense.
-- Input validation and error handling.
-- CORS support.
 
 ## Tech Stack
 
@@ -38,35 +45,17 @@ SplitEasy is a MERN stack expense-sharing application that helps friends manage 
 - Bootstrap
 - Bootstrap Icons
 - CSS
+- JavaScript
 
 **Backend**
 - Node.js
 - Express.js
 - MongoDB Atlas
 - Mongoose
-
-## Project Structure
-
-```text
-SplitEasy/
-├── client/
-│   ├── public/
-│   ├── src/
-│   ├── index.html
-│   └── package.json
-│
-├── server/
-│   ├── config/
-│   ├── models/
-│   ├── routes/
-│   ├── .env
-│   ├── .env.example
-│   ├── package.json
-│   └── server.js
-│
-├── .gitignore
-└── README.md
-```
+- bcryptjs
+- jsonwebtoken
+- dotenv
+- CORS
 
 ## Installation and Setup
 
@@ -77,21 +66,26 @@ git clone YOUR_GITHUB_REPOSITORY_URL
 cd SplitEasy
 ```
 
-### 2. Backend setup
+### 2. Backend Setup
+
+Navigate to the server directory:
 
 ```bash
 cd server
 npm install
 ```
 
-Create a `.env` file inside the server folder:
+Create a `.env` file inside the `server` directory using `.env.example` as a template.
+
+Configure the following environment variables:
 
 ```env
 PORT=5000
 MONGO_URI=your_mongodb_atlas_connection_string
+JWT_SECRET=your_secure_random_secret
 ```
 
-Start the backend:
+Start the backend server:
 
 ```bash
 npm run dev
@@ -101,9 +95,9 @@ Backend runs at:
 
 http://localhost:5000
 
-### 3. Frontend setup
+### 3. Frontend Setup
 
-Open another terminal:
+Open another terminal and navigate to the client directory:
 
 ```bash
 cd client
@@ -117,19 +111,47 @@ http://localhost:5173
 
 ## API Endpoints
 
+### Authentication APIs
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| POST | `/api/auth/register` | Register a new user | Public |
+| POST | `/api/auth/login` | Login user | Public |
+| GET | `/api/auth/me` | Get logged-in user details | Protected |
+
+### Group and Expense APIs
+
+All group and expense endpoints require a valid JWT Bearer token.
+
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | /api/people | Get all members |
-| POST | /api/people | Add a member |
-| DELETE | /api/people/:id | Delete a member |
-| GET | /api/expenses | Get all expenses |
-| POST | /api/expenses | Add an expense |
-| PUT | /api/expenses/:id | Update an expense |
-| DELETE | /api/expenses/:id | Delete an expense |
+| GET | `/api/groups` | Get logged-in user's groups |
+| POST | `/api/groups` | Create a new group |
+| DELETE | `/api/groups/:id` | Delete a group and its expenses |
+| GET | `/api/groups/:id/expenses` | Get expenses for a group |
+| POST | `/api/groups/:id/expenses` | Add an expense |
+| PUT | `/api/groups/:id/expenses/:expenseId` | Update an expense |
+| DELETE | `/api/groups/:id/expenses/:expenseId` | Delete an expense |
+
+## Security
+
+- Passwords are hashed using bcryptjs before being stored.
+- JWT tokens are used to authenticate protected requests.
+- Authentication middleware verifies incoming tokens.
+- Group ownership is checked before accessing or modifying group data.
+- Users cannot access another user's groups or expenses.
+- Passwords are never included in API responses.
+- Environment variables are used to protect database credentials and JWT secrets.
 
 ## Environment Variables
 
-The backend requires a MongoDB Atlas connection string.
+The backend requires the following environment variables:
+
+| Variable | Description |
+|---|---|
+| `PORT` | Backend server port |
+| `MONGO_URI` | MongoDB Atlas connection string |
+| `JWT_SECRET` | Secret key used for JWT authentication |
 
 Create `server/.env` using `server/.env.example` as a template.
 
@@ -143,16 +165,7 @@ To build the frontend:
 cd client
 npm run build
 ```
-
-## Project Status
-
-Week 2 backend integration completed:
-- Express server connected to MongoDB Atlas.
-- Person and Expense models created.
-- REST API routes implemented.
-- React frontend connected to backend APIs.
-- Database persistence and error handling implemented.
-
 ## Author
 
-Developed as part of the CodGen Virtual Internship Program — MERN Stack.
+Namrata Ponda Developed as part of the CodGen Virtual Internship Program — Full Stack Development (MERN).
+
