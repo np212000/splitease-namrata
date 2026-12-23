@@ -5,6 +5,7 @@ import AuthPage from "./components/AuthPage";
 import GroupDashboard from "./components/GroupDashboard";
 import ExpenseForm from "./components/ExpenseForm";
 import ExpenseList from "./components/ExpenseList";
+import SettleUp from "./components/SettleUp";
 import { apiRequest } from "./utils/api";
 import "./App.css";
 
@@ -14,6 +15,7 @@ function App() {
   const [selectedGroup, setSelectedGroup] = useState(null);
   const [expenses, setExpenses] = useState([]);
   const [loadingExpenses, setLoadingExpenses] = useState(false);
+  const [activeSection, setActiveSection] = useState("expenses");
   const [error, setError] = useState("");
 
   // Check whether the user already has a valid login token.
@@ -49,6 +51,7 @@ function App() {
       setUser(null);
       setSelectedGroup(null);
       setExpenses([]);
+      setActiveSection("expenses");
     }
 
     window.addEventListener("spliteasy:unauthorized", handleUnauthorized);
@@ -107,6 +110,7 @@ function App() {
     setUser(loggedInUser);
     setSelectedGroup(null);
     setExpenses([]);
+    setActiveSection("expenses");
   }
 
   function handleLogout() {
@@ -114,33 +118,31 @@ function App() {
     setUser(null);
     setSelectedGroup(null);
     setExpenses([]);
+    setActiveSection("expenses");
     setError("");
   }
 
-  
-async function handleAddExpense(expenseData) {
-  try {
-    const result = await apiRequest(
-      `/api/groups/${selectedGroup._id}/expenses`,
-      {
-        method: "POST",
-        body: JSON.stringify(expenseData),
-      }
-    );
+  async function handleAddExpense(expenseData) {
+    try {
+      const result = await apiRequest(
+        `/api/groups/${selectedGroup._id}/expenses`,
+        {
+          method: "POST",
+          body: JSON.stringify(expenseData),
+        }
+      );
 
-    // Backend sends the newly created expense inside result.data.
-    setExpenses((previousExpenses) => [
-      result.data,
-      ...previousExpenses,
-    ]);
+      setExpenses((previousExpenses) => [
+        result.data,
+        ...previousExpenses,
+      ]);
 
-    return true;
-  } catch (err) {
-    setError(err.message);
-    return false;
+      return true;
+    } catch (err) {
+      setError(err.message);
+      return false;
+    }
   }
-}
-
 
   async function handleDeleteExpense(expenseId) {
     try {
@@ -150,11 +152,19 @@ async function handleAddExpense(expenseData) {
       );
 
       setExpenses((previousExpenses) =>
-        previousExpenses.filter((expense) => expense._id !== expenseId)
+        previousExpenses.filter(
+          (expense) => expense._id !== expenseId
+        )
       );
     } catch (err) {
       setError(err.message);
     }
+  }
+
+  function handleOpenGroup(group) {
+    setSelectedGroup(group);
+    setActiveSection("expenses");
+    setError("");
   }
 
   if (checkingAuth) {
@@ -177,7 +187,7 @@ async function handleAddExpense(expenseData) {
       ) : !selectedGroup ? (
         <GroupDashboard
           user={user}
-          onOpenGroup={setSelectedGroup}
+          onOpenGroup={handleOpenGroup}
         />
       ) : (
         <main className="main-container">
@@ -186,6 +196,7 @@ async function handleAddExpense(expenseData) {
               className="btn btn-outline-secondary btn-sm"
               onClick={() => {
                 setSelectedGroup(null);
+                setActiveSection("expenses");
                 setError("");
               }}
             >
@@ -208,21 +219,62 @@ async function handleAddExpense(expenseData) {
             </div>
           )}
 
-          <ExpenseForm
-            members={selectedGroup.members}
-            onAddExpense={handleAddExpense}
-          />
+          {/* Switch between expenses and settlements */}
+          <div className="d-flex flex-wrap gap-2 mb-4">
+            <button
+              className={`btn ${
+                activeSection === "expenses"
+                  ? "btn-primary"
+                  : "btn-outline-primary"
+              }`}
+              onClick={() => {
+                setActiveSection("expenses");
+                setError("");
+              }}
+            >
+              <i className="bi bi-receipt me-2"></i>
+              Expenses
+            </button>
 
-          {loadingExpenses ? (
-            <div className="app-card mt-4">
-              <p className="text-muted mb-0">Loading expenses...</p>
-            </div>
+            <button
+              className={`btn ${
+                activeSection === "settlements"
+                  ? "btn-primary"
+                  : "btn-outline-primary"
+              }`}
+              onClick={() => {
+                setActiveSection("settlements");
+                setError("");
+              }}
+            >
+              <i className="bi bi-wallet2 me-2"></i>
+              Settle Up
+            </button>
+          </div>
+
+          {activeSection === "expenses" ? (
+            <>
+              <ExpenseForm
+                members={selectedGroup.members}
+                onAddExpense={handleAddExpense}
+              />
+
+              {loadingExpenses ? (
+                <div className="app-card mt-4">
+                  <p className="text-muted mb-0">
+                    Loading expenses...
+                  </p>
+                </div>
+              ) : (
+                <ExpenseList
+                  members={selectedGroup.members}
+                  expenses={expenses}
+                  onDeleteExpense={handleDeleteExpense}
+                />
+              )}
+            </>
           ) : (
-            <ExpenseList
-              members={selectedGroup.members}
-              expenses={expenses}
-              onDeleteExpense={handleDeleteExpense}
-            />
+            <SettleUp groupId={selectedGroup._id} />
           )}
         </main>
       )}

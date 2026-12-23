@@ -11,9 +11,36 @@ const groupRoutes = require("./routes/groupRoutes");
 
 const app = express();
 
-app.use(cors());
+// Allow the deployed frontend and local development frontend.
+const allowedOrigins = [
+  process.env.CLIENT_URL,
+  "http://localhost:5173",
+].filter(Boolean);
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow requests without an Origin header, such as REST Client.
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error("Not allowed by CORS"));
+    },
+  })
+);
+
 app.use(express.json());
 
+// Backend health check for Render.
+app.get("/api/health", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "SplitEasy API is healthy!",
+  });
+});
+
+// Root endpoint.
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
@@ -21,10 +48,10 @@ app.get("/", (req, res) => {
   });
 });
 
-// Authentication routes
+// Authentication routes.
 app.use("/api/auth", authRoutes);
 
-// Group and nested expense routes
+// Group and nested expense routes.
 app.use("/api/groups", groupRoutes);
 
 const startServer = async () => {

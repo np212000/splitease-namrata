@@ -5,6 +5,7 @@ const mongoose = require("mongoose");
 const Group = require("../models/Group");
 const Expense = require("../models/Expense");
 const authMiddleware = require("../middleware/authMiddleware");
+const {calculateSettlements} = require("../utils/settlementUtils");
 
 const router = express.Router();
 
@@ -130,6 +131,85 @@ router.delete("/:id", authMiddleware, async (req, res) => {
     });
   }
 });
+
+
+// GET /api/groups/:id/settlements
+// Calculate balances and suggested payments for an owned group.
+router.get("/:id/settlements", authMiddleware, async (req, res) => {
+  try {
+    const group = await findUserGroup(req.params.id, req.user._id);
+
+    if (!group) {
+      return res.status(404).json({
+        success: false,
+        message: "Group not found.",
+      });
+    }
+
+    const expenses = await Expense.find({
+      group: group._id,
+    }).sort({ date: -1 });
+
+    const total = expenses.reduce(
+      (sum, expense) => sum + Math.round(Number(expense.amount) * 100),
+      0
+    ) / 100;
+
+    const share = Number((total / group.members.length).toFixed(2));
+
+    // Calculate how much each member paid.
+    const paidAmounts = {};
+
+    group.members.forEach((member) => {
+      paidAmounts[member] = 0;
+    });
+
+    expenses.forEach((expense) => {
+      if (Object.prototype.hasOwnProperty.call(paidAmounts, expense.paidBy)) {
+        paidAmounts[expense.paidBy] += Math.round(
+          Number(expense.amount) * 100
+        );
+      }
+    });
+
+    // Positive balance = receives money.
+    // Negative balance = owes money.
+    const balances = group.members.map((member) => {
+      const balance =
+        paidAmounts[member] - Math.round(total * 100 / group.members.length);
+
+      return {
+        member,
+        paid: Number((paidAmounts[member] / 100).toFixed(2)),
+        share,
+        balance: Number((balance / 100).toFixed(2)),
+      };
+    });
+
+    const payments = calculateSettlements(
+      group.members,
+      expenses
+    );
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        total: Number(total.toFixed(2)),
+        share,
+        balances,
+        payments,
+      },
+    });
+  } catch (error) {
+    console.error("Get settlements error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to calculate settlements.",
+    });
+  }
+});
+
 
 // GET /api/groups/:id/expenses
 // Get expenses belonging to an owned group.

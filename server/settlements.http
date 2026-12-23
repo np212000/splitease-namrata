@@ -1,0 +1,28 @@
+
+@baseUrl = http://localhost:5000
+
+# Enter your existing SplitEasy login credentials
+@email = nj@gmail.com
+@password = 20001997
+
+### 1. Login and automatically capture JWT
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### 2. Fetch your groups
+# @name getGroups
+GET {{baseUrl}}/api/groups
+Authorization: Bearer {{login.response.body.token}}
+
+### 3. Get settlements automatically
+GET {{baseUrl}}/api/groups/{{getGroups.response.body.groups[0]._id}}/settlements
+Authorization: Bearer {{login.response.body.token}}
+
+### 4. Test without authentication
+GET {{baseUrl}}/api/groups/{{getGroups.response.body.groups[0]._id}}/settlements

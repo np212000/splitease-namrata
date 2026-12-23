@@ -1,13 +1,13 @@
 # SplitEasy 💸
 
-SplitEasy is a MERN stack expense-sharing application that helps friends manage shared trip expenses, organize travel groups, and calculate individual balances.
+SplitEasy is a MERN stack expense-sharing application that helps friends manage shared trip expenses, organize travel groups, track individual balances, and settle shared expenses easily.
 
-The application supports multiple users with secure authentication, private groups, and persistent expense records stored in MongoDB.
+The application supports multiple users with secure authentication, private groups, and persistent expense records stored in MongoDB Atlas.
 
 ## Features
 
 ### User Authentication
-- Register a new account using name, email, and password.
+- Register using name, email, and password.
 - Login with email and password.
 - Secure password hashing using bcryptjs.
 - JWT-based authentication with token expiration.
@@ -21,7 +21,7 @@ The application supports multiple users with secure authentication, private grou
 - Prevent duplicate member names.
 - Display groups belonging to the logged-in user.
 - Open and manage individual groups.
-- Delete groups along with their associated expenses through the API.
+- Delete groups along with their associated expenses.
 
 ### Expense Management
 - Add expenses with description, amount, and payer.
@@ -36,6 +36,13 @@ The application supports multiple users with secure authentication, private grou
 - Calculate equal share per person.
 - Display how much each member paid.
 - Calculate individual balances.
+
+### Settle Up
+- Calculate how much each member owes or should receive.
+- Generate suggested payments between members.
+- Minimize the number of transactions required to settle group expenses.
+- Display clear payment instructions, such as "Karan pays Aman ₹400".
+- Show an "All settled" message when no payments are required.
 
 ## Tech Stack
 
@@ -57,6 +64,10 @@ The application supports multiple users with secure authentication, private grou
 - dotenv
 - CORS
 
+**Testing**
+- Node.js built-in test runner
+- VS Code REST Client for API testing
+
 ## Installation and Setup
 
 ### 1. Clone the repository
@@ -77,7 +88,7 @@ npm install
 
 Create a `.env` file inside the `server` directory using `.env.example` as a template.
 
-Configure the following environment variables:
+Configure the environment variables:
 
 ```env
 PORT=5000
@@ -93,7 +104,7 @@ npm run dev
 
 Backend runs at:
 
-http://localhost:5000
+`http://localhost:5000`
 
 ### 3. Frontend Setup
 
@@ -107,7 +118,7 @@ npm run dev
 
 Frontend runs at:
 
-http://localhost:5173
+`http://localhost:5173`
 
 ## API Endpoints
 
@@ -132,30 +143,43 @@ All group and expense endpoints require a valid JWT Bearer token.
 | POST | `/api/groups/:id/expenses` | Add an expense |
 | PUT | `/api/groups/:id/expenses/:expenseId` | Update an expense |
 | DELETE | `/api/groups/:id/expenses/:expenseId` | Delete an expense |
+| GET | `/api/groups/:id/settlements` | Calculate member balances and suggested payments |
+
+## Settlement Calculation
+
+SplitEasy calculates each member's balance using:
+
+**Balance = Amount Paid − Equal Share**
+
+- A positive balance means the member should receive money.
+- A negative balance means the member owes money.
+- Suggested payments match members who owe money with members who should receive money.
+
+The settlement calculation is implemented as a reusable utility function and covered by automated tests.
 
 ## Security
 
 - Passwords are hashed using bcryptjs before being stored.
-- JWT tokens are used to authenticate protected requests.
+- JWT tokens authenticate protected requests.
 - Authentication middleware verifies incoming tokens.
 - Group ownership is checked before accessing or modifying group data.
 - Users cannot access another user's groups or expenses.
 - Passwords are never included in API responses.
-- Environment variables are used to protect database credentials and JWT secrets.
+- Environment variables protect database credentials and JWT secrets.
 
-## Environment Variables
+## Testing
 
-The backend requires the following environment variables:
+Run backend tests from the server directory:
 
-| Variable | Description |
-|---|---|
-| `PORT` | Backend server port |
-| `MONGO_URI` | MongoDB Atlas connection string |
-| `JWT_SECRET` | Secret key used for JWT authentication |
+```bash
+npm test
+```
 
-Create `server/.env` using `server/.env.example` as a template.
-
-Never commit your actual `.env` file or database credentials.
+The settlement utility tests cover:
+- Three-member settlement calculations.
+- Four-member settlement calculations.
+- Groups where everyone has paid equally.
+- Groups with no expenses.
 
 ## Production Build
 
@@ -163,9 +187,22 @@ To build the frontend:
 
 ```bash
 cd client
+npm install
 npm run build
 ```
+
+The production-ready frontend build is generated inside the `client/dist` directory.
+
+## Deployment
+
+Deployment links will be added after production deployment is completed.
+
+- Live Application: https://splitease-namrata-vercel.vercel.app/
+- Backend API: [Add Render URL]
+- GitHub Repository: https://github.com/np212000/splitease-namrata
+
 ## Author
 
-Namrata Ponda Developed as part of the CodGen Virtual Internship Program — Full Stack Development (MERN).
+Namrata Ponda
 
+Developed as part of the **CodGen Virtual Internship Program — Full Stack Development (MERN).
