@@ -197,8 +197,10 @@ The production-ready frontend build is generated inside the `client/dist` direct
 
 Deployment links will be added after production deployment is completed.
 
-- Live Application: https://splitease-namrata-vercel.vercel.app/
-- Backend API: [Add Render URL]
+- Live Application: https://splitease-namrata.vercel.app/
+
+- Backend API: https://splitease-backend-nt1c.onrender.com/
+
 - GitHub Repository: https://github.com/np212000/splitease-namrata
 
 ## Author
